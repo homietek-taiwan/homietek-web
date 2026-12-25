@@ -19,9 +19,9 @@
     ],
     "contactTitle": "お問い合わせ",
     "address": "台北市中山区民生東路",
-    "phone": "02-2XXX-XXXX",
+    "phone": "Instagram: @homietek",
     "hours": "月 - 金 09:00 - 18:00",
-    "copyright": "© 2024 HomieTek. All rights reserved.",
+    "copyright": "© 2026 HomieTek. All rights reserved.",
     "privacy": "プライバシーポリシー",
     "terms": "利用規約"
   },
@@ -31,7 +31,7 @@
       "title": "暮らしを理解する<br/><span class=\"text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary\">スマートホーム</span>",
       "description": "究極の職人技と高度なAI技術を組み合わせ、HomieTekは未来的なスマート空間をカスタマイズします。",
       "primaryBtn": "プランを予約",
-      "secondaryBtn": "事例紹介",
+      "secondaryBtn": "スマートシーンを見る",
       "bgImage": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80"
     },
     "valueProps": {
@@ -59,7 +59,7 @@
       "items": [
         {
           "tag": "限時優惠",
-          "title": "2024 新居落成智能套餐",
+          "title": "新居落成智能套餐",
           "desc": "全屋基礎燈控與窗簾方案，預約現折 30,000 元。",
           "action": "查看方案"
         },
@@ -157,7 +157,7 @@
         {
           "icon": "curtains",
           "title": "スマートカーテン",
-          "desc": "タイマーと音声制御。",
+          "desc": "日没で自動的にカーテンを閉めてプライバシーを守り、朝は自然な光で目覚める。シーン全体とも一斉に連動します。",
           "image": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80"
         },
         {
@@ -197,49 +197,49 @@
   },
   "scenes": {
     "title": "スマートシーン",
-    "description": "ボタン1つで家の状態を切り替えます。",
+    "description": "本当のスマートホームは、意識せず暮らしに溶け込むこと。日没でカーテンが閉まり、空間に入ると自動で明かりが灯る。必要なときはワンタップや一言で、照明・カーテン・家電を一斉に連動させます。",
     "items": [
       {
         "id": "leave",
         "icon": "logout",
         "title": "外出モード",
         "desc": "家電をオフにし、セキュリティを起動。",
-        "image": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80"
+        "image": "/videos/0424_goOutside.mp4"
       },
       {
         "id": "home",
         "icon": "home",
         "title": "帰宅モード",
         "desc": "照明をつけ、歓迎の音楽を鳴らします。",
-        "image": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=600&q=80"
+        "image": "/videos/0424_welcomeHome.mp4"
       },
       {
         "id": "night",
         "icon": "dark_mode",
         "title": "おやすみモード",
         "desc": "照明を暗くし、ドアをロック。",
-        "image": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=600&q=80"
+        "image": "/videos/0424_goodNight.mp4"
       },
       {
         "id": "morning",
         "icon": "wb_sunny",
         "title": "おはようモード",
         "desc": "カーテンを静かに開けます。",
-        "image": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80"
+        "image": "/videos/0424_wakeup.mp4"
       },
       {
         "id": "cinema",
         "icon": "movie",
         "title": "シアターモード",
-        "desc": "完全遮光しプロジェクターを下げます。",
-        "image": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80"
+        "desc": "カーテンの開閉・暖色調光・シアター演出を一度の操作でまとめて実行します。",
+        "image": "/videos/0424_movieMode.mp4"
       },
       {
         "id": "custom",
         "icon": "tune",
         "title": "カスタム",
-        "desc": "毎日のルーティンを独自に定義。",
-        "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80"
+        "desc": "人の動きに合わせた自動点灯や日没の自動遮光など、ご家族の生活リズムに無意識に寄り添います。",
+        "image": "/videos/0424_followingLight.mp4"
       }
     ]
   },

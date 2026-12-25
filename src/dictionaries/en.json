@@ -19,9 +19,9 @@
     ],
     "contactTitle": "Contact Us",
     "address": "Minsheng East Road, Zhongshan District, Taipei",
-    "phone": "02-2XXX-XXXX",
+    "phone": "Instagram: @homietek",
     "hours": "Mon - Fri 09:00 - 18:00",
-    "copyright": "© 2024 HomieTek. All rights reserved.",
+    "copyright": "© 2026 HomieTek. All rights reserved.",
     "privacy": "Privacy Policy",
     "terms": "Terms of Service"
   },
@@ -31,7 +31,7 @@
       "title": "Smart Home<br/><span class=\"text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary\">That Understands You</span>",
       "description": "Combining ultimate craftsmanship with advanced AI, HomieTek customizes a futuristic smart space.",
       "primaryBtn": "Book Planning",
-      "secondaryBtn": "Latest Projects",
+      "secondaryBtn": "Explore Smart Scenes",
       "bgImage": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80"
     },
     "valueProps": {
@@ -59,7 +59,7 @@
       "items": [
         {
           "tag": "限時優惠",
-          "title": "2024 新居落成智能套餐",
+          "title": "新居落成智能套餐",
           "desc": "全屋基礎燈控與窗簾方案，預約現折 30,000 元。",
           "action": "查看方案"
         },
@@ -157,7 +157,7 @@
         {
           "icon": "curtains",
           "title": "Smart Curtains",
-          "desc": "Timer and voice control.",
+          "desc": "Curtains close automatically at sunset to protect privacy and open gently with morning light — seamlessly tied into whole-home scenes.",
           "image": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80"
         },
         {
@@ -197,49 +197,49 @@
   },
   "scenes": {
     "title": "Smart Scenes",
-    "description": "Switch your home state with a single button.",
+    "description": "True smart living blends invisibly into daily life — curtains close automatically at sunset for privacy and lights follow your presence; when you want a full mood shift, one tap or command orchestrates lighting, curtains, and appliances all at once.",
     "items": [
       {
         "id": "leave",
         "icon": "logout",
         "title": "Away Mode",
         "desc": "Turn off appliances and arm security.",
-        "image": "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=600&q=80"
+        "image": "/videos/0424_goOutside.mp4"
       },
       {
         "id": "home",
         "icon": "home",
         "title": "Home Mode",
         "desc": "Lights on, welcome music.",
-        "image": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=600&q=80"
+        "image": "/videos/0424_welcomeHome.mp4"
       },
       {
         "id": "night",
         "icon": "dark_mode",
         "title": "Good Night",
         "desc": "Dim lights, lock doors.",
-        "image": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=600&q=80"
+        "image": "/videos/0424_goodNight.mp4"
       },
       {
         "id": "morning",
         "icon": "wb_sunny",
         "title": "Good Morning",
         "desc": "Open curtains softly.",
-        "image": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80"
+        "image": "/videos/0424_wakeup.mp4"
       },
       {
         "id": "cinema",
         "icon": "movie",
         "title": "Cinema",
-        "desc": "Total blackout, projector down.",
-        "image": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=600&q=80"
+        "desc": "Close curtains, dim lights to a warm golden glow, and set the cinema ambiance in a single coordinated action.",
+        "image": "/videos/0424_movieMode.mp4"
       },
       {
         "id": "custom",
         "icon": "tune",
         "title": "Custom",
-        "desc": "Define your own daily routines.",
-        "image": "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80"
+        "desc": "Presence-activated lighting and sunset privacy curtains tailored invisibly to your household's daily rhythm.",
+        "image": "/videos/0424_followingLight.mp4"
       }
     ]
   },

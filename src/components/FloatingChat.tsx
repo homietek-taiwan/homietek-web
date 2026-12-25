@@ -9,8 +9,8 @@ import { useParams } from 'next/navigation';
 // 在 n8n 建立 Workflow → Webhook 節點（POST）→ 傳給 PI Agent
 // ============================================================
 
-const N8N_WEBHOOK_URL = process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL || 'https://blocked-representing-dark-street.trycloudflare.com/webhook/homietek-chat';
-const N8N_POLL_URL = process.env.NEXT_PUBLIC_N8N_POLL_URL || 'https://blocked-representing-dark-street.trycloudflare.com/webhook/homietek-chat-poll';
+const N8N_WEBHOOK_URL = process.env.NEXT_PUBLIC_N8N_WEBHOOK_URL || 'https://chat.homietek-ai.com/webhook/homietek-chat';
+const N8N_POLL_URL = process.env.NEXT_PUBLIC_N8N_POLL_URL || 'https://chat.homietek-ai.com/webhook/homietek-chat-poll';
 
 // ============================================================
 // 語系文本定義 (i18n)
@@ -22,8 +22,14 @@ const CHAT_DICTS: Record<string, any> = {
     greetingTitle: '你好！我是合米科技 AI 客服',
     greetingSub: '有任何問題都可以問我喔～',
     placeholder: '輸入問題...',
+    humanPlaceholder: '直接留言給專人客服...',
     error: '⚠️ 暫時無法連線到 AI 客服，請稍後再試。',
     defaultSender: '合米 AI 智能助理',
+    requestHumanBtn: '等待真人回覆',
+    humanModeBanner: '專人服務中・您可直接留言，專員回覆將即時顯示',
+    humanRequestedAck:
+      '已為您通知合米專人客服！專員將於有空時第一時間回覆您（服務時間：週一至週五 09:00–18:00）。等待期間您也可以繼續補充問題或留下聯絡方式喔 😊',
+    humanAckSender: '合米科技客服 (已通知專人)',
   },
   'en': {
     title: 'AI Assistant',
@@ -31,8 +37,14 @@ const CHAT_DICTS: Record<string, any> = {
     greetingTitle: "Hello! I'm HomieTek's AI Assistant",
     greetingSub: 'Feel free to ask me anything about our solutions!',
     placeholder: 'Type a message...',
+    humanPlaceholder: 'Leave a message for our specialist...',
     error: '⚠️ Unable to connect to AI Assistant. Please try again later.',
     defaultSender: 'HomieTek AI Assistant',
+    requestHumanBtn: 'Talk to a Human',
+    humanModeBanner: 'Human Support Active • Replies will appear here right away',
+    humanRequestedAck:
+      'We have notified a HomieTek specialist! Our team will reply as soon as possible (Business hours: Mon–Fri 09:00–18:00). Feel free to leave additional details or contact info while waiting.',
+    humanAckSender: 'HomieTek Support (Human Requested)',
   },
   'ja': {
     title: 'AIアシスタント',
@@ -40,8 +52,14 @@ const CHAT_DICTS: Record<string, any> = {
     greetingTitle: 'こんにちは！合米科技AIアシスタントです',
     greetingSub: 'スマートホームについて何でもご質問ください！',
     placeholder: 'メッセージを入力...',
+    humanPlaceholder: '担当者へメッセージを入力...',
     error: '⚠️ 一時的にAIサポートに接続できません。後ほどお試しください。',
     defaultSender: '合米科技AIアシスタント',
+    requestHumanBtn: 'スタッフに繋ぐ',
+    humanModeBanner: 'スタッフ対応中・メッセージは担当者へ直接届きます',
+    humanRequestedAck:
+      '担当者へお繋ぎしました！確認次第すぐにご返信いたします（営業時間：月〜金 09:00–18:00）。お待ちの間に詳細やご連絡先を続けてご入力いただけます。',
+    humanAckSender: '合米科技サポート (担当者呼出済)',
   },
 };
 
@@ -79,6 +97,8 @@ function AIChatWindow({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [chatMode, setChatMode] = useState<'ai' | 'human'>('ai');
+  const [requestingHuman, setRequestingHuman] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const t = CHAT_DICTS[lang] || CHAT_DICTS['zh-TW'];
 
@@ -103,6 +123,46 @@ function AIChatWindow({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () 
     }
   }, []);
 
+  // 1b. 接收「線上報修表單」制式提單事件：顯示於 AI 視窗、秒回制式確認並送進 n8n
+  useEffect(() => {
+    const handleSupportForm = async (evt: Event) => {
+      const detail = (evt as CustomEvent).detail;
+      if (!detail || !detail.formSummary || !detail.payload) return;
+      const vid = visitorId || getOrCreateVisitorId();
+      if (!visitorId) setVisitorId(vid);
+
+      const ackMsg =
+        lang === 'en'
+          ? '✅ We have received your online repair ticket! Our specialist will contact you promptly during business hours (Mon–Fri 09:00–18:00). You can also send fault photos/videos via our official Instagram (@homietek).'
+          : lang === 'ja'
+            ? '✅ オンライン修理依頼を受け付けました！営業日（月〜金 09:00–18:00）に担当者より優先的にご連絡いたします。故障箇所の写真や動画は公式Instagram（@homietek）からもお送りいただけます。'
+            : '✅ 已收到您的線上報修申請單！客服專員將於上班日（週一至週五 09:00–18:00）第一時間與您聯繫確認後續檢測與換修事宜。\n\n提醒：保固服務不含來回運費與到府收送；如需補充故障照片或影片，也可私訊官方 IG (@homietek) 並註明姓名與電話喔 😊';
+
+      setMessages(prev => [
+        ...prev,
+        { id: `form_u_${Date.now()}`, role: 'user', content: detail.formSummary },
+        { id: `form_ack_${Date.now()}`, role: 'assistant', content: ackMsg, sender: t.defaultSender },
+      ]);
+
+      try {
+        await fetch(N8N_WEBHOOK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify({
+            ...detail.payload,
+            visitorId: vid,
+            lang: lang || 'zh-TW',
+          }),
+        });
+      } catch {
+        // 若網路暫時中斷，稍後仍可由用戶在聊天室繼續對話
+      }
+    };
+
+    window.addEventListener('homietek:submit-support-form', handleSupportForm);
+    return () => window.removeEventListener('homietek:submit-support-form', handleSupportForm);
+  }, [visitorId, lang, t.defaultSender]);
+
   // 2. 對話紀錄變更時自動保存 localStorage 且更新最後活動時間戳記
   useEffect(() => {
     if (visitorId && messages.length > 0 && typeof window !== 'undefined') {
@@ -115,25 +175,33 @@ function AIChatWindow({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () 
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
-  // 3. 背景 3 秒輪詢 — 後端讀後清除，前端只需追加新訊息
+  // 3. 背景 3 秒輪詢（開啟視窗立即拉取一次）— 後端 D1 強一致讀取並依序消費
   useEffect(() => {
     if (!isOpen || !visitorId) return;
-    const pollInterval = setInterval(async () => {
+    let cancelled = false;
+    const doPoll = async () => {
       try {
         const res = await fetch(N8N_POLL_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          cache: 'no-store',
           body: JSON.stringify({ visitorId, lang: lang || 'zh-TW' }),
         });
-        if (!res.ok) return;
+        if (!res.ok || cancelled) return;
         let data = await res.json();
         if (typeof data === 'string') {
           try { data = JSON.parse(data); } catch {}
         }
-        
-        if (!data || data.status === 'waiting' || data.status === 'received') return;
+        if (!data || cancelled) return;
 
-        // 後端已讀後清除，每次回傳的都是新訊息，直接追加
+        if (data.mode === 'human' || data.mode === 'ai') {
+          setChatMode(data.mode);
+          if (data.mode === 'human') setLoading(false);
+        }
+
+        if (data.status === 'waiting' || data.status === 'received') return;
+
+        // 後端已精確消費，每次回傳的都是新訊息，直接追加
         if (Array.isArray(data.replies) && data.replies.length > 0) {
           setMessages(prev => {
             let newMsgs = [...prev];
@@ -158,13 +226,18 @@ function AIChatWindow({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () 
       } catch {
         // 背景輪詢網路異常靜默處理
       }
-    }, 3000);
-    return () => clearInterval(pollInterval);
+    };
+    doPoll();
+    const pollInterval = setInterval(doPoll, 3000);
+    return () => {
+      cancelled = true;
+      clearInterval(pollInterval);
+    };
   }, [isOpen, visitorId, lang, t.defaultSender]);
 
-  // 4. 防無限轉圈安全機制 (Timeout Safeguard)：當 loading 超過 90 秒沒有回應，提示重新嘗試
+  // 4. 防無限轉圈安全機制 (Timeout Safeguard)：僅在 AI 模式下 loading 超過 90 秒才提示
   useEffect(() => {
-    if (!loading) return;
+    if (!loading || chatMode === 'human') return;
     const timeout = setTimeout(() => {
       setLoading(false);
       setMessages(prev => [...prev, {
@@ -174,14 +247,50 @@ function AIChatWindow({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () 
       }]);
     }, 90000);
     return () => clearTimeout(timeout);
-  }, [loading]);
+  }, [loading, chatMode]);
+
+  const requestHumanSupport = async () => {
+    if (requestingHuman || chatMode === 'human') return;
+    const vid = visitorId || getOrCreateVisitorId();
+    if (!visitorId) setVisitorId(vid);
+    setRequestingHuman(true);
+    setChatMode('human');
+    setLoading(false);
+    setMessages(prev => [
+      ...prev,
+      {
+        id: `req_human_${Date.now()}`,
+        role: 'assistant',
+        content: t.humanRequestedAck,
+        sender: t.humanAckSender,
+      },
+    ]);
+    try {
+      await fetch(N8N_WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json; charset=utf-8' },
+        body: JSON.stringify({
+          event: 'request_human',
+          visitorId: vid,
+          timestamp: new Date().toISOString(),
+          lang: lang || 'zh-TW',
+        }),
+      });
+    } catch {
+      // 網路異常靜默處理，已切換為專人模式
+    } finally {
+      setRequestingHuman(false);
+    }
+  };
 
   const sendMessage = async () => {
-    if (!input.trim() || loading) return;
+    if (!input.trim() || (loading && chatMode !== 'human')) return;
     const userMsg = input.trim();
     setInput('');
     setMessages(prev => [...prev, { role: 'user', content: userMsg }]);
-    setLoading(true);
+    if (chatMode !== 'human') {
+      setLoading(true);
+    }
 
     try {
       const res = await fetch(N8N_WEBHOOK_URL, {
@@ -200,8 +309,19 @@ function AIChatWindow({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () 
       if (typeof rawData === 'string') {
         try { data = JSON.parse(rawData); } catch {}
       }
-      
-      // 非同步秒回接收模式 (status: received) -> 保持 loading 轉圈，等 3 秒輪詢自動更新結果！
+
+      // 真人接手模式：訊息已直達專人 Telegram，不顯示 AI 思考中動畫
+      if (data?.status === 'human_mode' || data?.mode === 'human') {
+        setChatMode('human');
+        setLoading(false);
+        return;
+      }
+
+      if (data?.mode === 'ai') {
+        setChatMode('ai');
+      }
+
+      // 非同步秒回接收模式 (status: received) -> 保持 loading 轉圈，等輪詢自動更新結果
       if (
         data.status === 'received' || 
         data.status === 'waiting' || 
@@ -250,6 +370,14 @@ function AIChatWindow({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () 
           </button>
         </div>
 
+        {/* 真人服務狀態提示條 */}
+        {chatMode === 'human' && (
+          <div className="bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 px-3.5 py-2 flex items-center gap-2 text-xs text-amber-900 dark:text-amber-100 font-medium">
+            <span>🧑‍💼</span>
+            <span>{t.humanModeBanner}</span>
+          </div>
+        )}
+
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 dark:bg-slate-950">
           {messages.length === 0 && (
@@ -259,31 +387,61 @@ function AIChatWindow({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () 
               <p className="mt-1 text-xs">{t.greetingSub}</p>
             </div>
           )}
-          {messages.map((msg, idx) => (
-            <div key={idx} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
-              {/* 顯示回答者標籤 (AI 助理 / 真人客服) */}
-              {msg.role === 'assistant' && msg.sender && (
-                <div className="flex items-center gap-1.5 mb-1 px-1">
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-sm flex items-center gap-1 ${
-                    msg.sender.includes('專人') || msg.sender.includes('老闆') || msg.sender.includes('Human') || msg.sender.includes('Boss') || msg.sender.includes('真人') || msg.sender.includes('工程師')
-                      ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/80 dark:text-amber-100 border border-amber-300 dark:border-amber-700 animate-pulse'
-                      : 'bg-indigo-100 text-indigo-900 dark:bg-indigo-900/80 dark:text-indigo-100 border border-indigo-300 dark:border-indigo-700'
-                  }`}>
-                    <span>{msg.sender.includes('專人') || msg.sender.includes('老闆') || msg.sender.includes('Human') || msg.sender.includes('Boss') || msg.sender.includes('真人') || msg.sender.includes('工程師') ? '🧑‍💼' : '🤖'}</span>
-                    <span>{msg.sender}</span>
-                  </span>
+          {messages.map((msg, idx) => {
+            const isHumanSender = Boolean(
+              msg.sender &&
+                (msg.sender.includes('專人') ||
+                  msg.sender.includes('老闆') ||
+                  msg.sender.includes('Human') ||
+                  msg.sender.includes('Boss') ||
+                  msg.sender.includes('真人') ||
+                  msg.sender.includes('工程師') ||
+                  msg.sender.includes('担当者'))
+            );
+            const isLatestAiReply =
+              chatMode === 'ai' &&
+              !loading &&
+              msg.role === 'assistant' &&
+              !isHumanSender &&
+              idx === messages.length - 1;
+
+            return (
+              <div key={idx} className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}>
+                {/* 顯示回答者標籤 (AI 助理 / 真人客服) */}
+                {msg.role === 'assistant' && msg.sender && (
+                  <div className="flex items-center gap-1.5 mb-1 px-1">
+                    <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow-sm flex items-center gap-1 ${
+                      isHumanSender
+                        ? 'bg-amber-100 text-amber-900 dark:bg-amber-900/80 dark:text-amber-100 border border-amber-300 dark:border-amber-700'
+                        : 'bg-indigo-100 text-indigo-900 dark:bg-indigo-900/80 dark:text-indigo-100 border border-indigo-300 dark:border-indigo-700'
+                    }`}>
+                      <span>{isHumanSender ? '🧑‍💼' : '🤖'}</span>
+                      <span>{msg.sender}</span>
+                    </span>
+                  </div>
+                )}
+                <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm leading-relaxed whitespace-pre-wrap ${
+                  msg.role === 'user'
+                    ? 'bg-primary text-white rounded-br-xs font-medium'
+                    : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-bl-xs'
+                }`}>
+                  {msg.content}
                 </div>
-              )}
-              <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-sm leading-relaxed whitespace-pre-wrap ${
-                msg.role === 'user'
-                  ? 'bg-primary text-white rounded-br-xs font-medium'
-                  : 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-bl-xs'
-              }`}>
-                {msg.content}
+                {isLatestAiReply && (
+                  <button
+                    type="button"
+                    onClick={requestHumanSupport}
+                    disabled={requestingHuman}
+                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 dark:hover:bg-amber-900/70 text-amber-900 dark:text-amber-100 border border-amber-300 dark:border-amber-700 shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    <span>🧑‍💼</span>
+                    <span>{t.requestHumanBtn}</span>
+                  </button>
+                )}
               </div>
-            </div>
-          ))}
-          {loading && (
+            );
+          })}
+          {loading && chatMode !== 'human' && (
             <div className="flex flex-col items-start">
               <div className="flex items-center gap-1.5 mb-1 px-1">
                 <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
@@ -310,12 +468,12 @@ function AIChatWindow({ isOpen, onClose, lang }: { isOpen: boolean; onClose: () 
               value={input}
               onChange={e => setInput(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && sendMessage()}
-              placeholder={t.placeholder}
+              placeholder={chatMode === 'human' ? t.humanPlaceholder : t.placeholder}
               className="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-4 py-2.5 text-sm outline-none focus:border-primary transition-colors text-slate-800 dark:text-slate-100"
             />
             <button
               onClick={sendMessage}
-              disabled={loading || !input.trim()}
+              disabled={(loading && chatMode !== 'human') || !input.trim()}
               className="bg-primary text-white rounded-xl px-4 py-2.5 hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center justify-center shadow-md"
             >
               <span className="material-symbols-outlined text-lg">send</span>
@@ -336,6 +494,16 @@ export default function FloatingChat() {
   const params = useParams();
   const lang = (params?.lang as string) || 'zh-TW';
   const t = CHAT_DICTS[lang] || CHAT_DICTS['zh-TW'];
+
+  useEffect(() => {
+    const handleOpen = () => setShowAIChat(true);
+    window.addEventListener('homietek:open-chat', handleOpen);
+    window.addEventListener('homietek:submit-support-form', handleOpen);
+    return () => {
+      window.removeEventListener('homietek:open-chat', handleOpen);
+      window.removeEventListener('homietek:submit-support-form', handleOpen);
+    };
+  }, []);
 
   return (
     <>

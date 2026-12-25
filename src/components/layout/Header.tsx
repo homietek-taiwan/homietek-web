@@ -24,7 +24,6 @@ export default function Header({ dict }: { dict: any }) {
     { href: `/${currentLang}/about`, label: dict.header.about },
     { href: `/${currentLang}/solutions`, label: dict.header.solutions },
     { href: `/${currentLang}/scenes`, label: dict.header.scenes },
-    { href: `/${currentLang}/portfolio`, label: dict.header.portfolio },
     { href: `/${currentLang}/support`, label: dict.header.support },
   ];
 

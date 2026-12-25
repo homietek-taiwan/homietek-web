@@ -19,9 +19,9 @@
     ],
     "contactTitle": "聯絡我們",
     "address": "台北市中山區民生東路",
-    "phone": "02-2XXX-XXXX",
+    "phone": "Instagram: @homietek",
     "hours": "週一至週五 09:00 - 18:00",
-    "copyright": "© 2024 HomieTek 合米科技. All rights reserved.",
+    "copyright": "© 2026 HomieTek 合米科技. All rights reserved.",
     "privacy": "隱私政策",
     "terms": "服務條款"
   },
@@ -31,7 +31,7 @@
       "title": "懂您生活的<br/><span class=\"text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary\">智慧居家</span>",
       "description": "融合極致工藝與先進技術，為您量身打造未來感智慧空間。感受光影律動與全方位安防的極致體驗。",
       "primaryBtn": "立即預約規劃",
-      "secondaryBtn": "最新作品快訊",
+      "secondaryBtn": "探索智慧場景",
       "bgImage": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80"
     },
     "valueProps": {
@@ -59,7 +59,7 @@
       "items": [
         {
           "tag": "限時優惠",
-          "title": "2024 新居落成智能套餐",
+          "title": "新居落成智能套餐",
           "desc": "全屋基礎燈控與窗簾方案，預約現折 30,000 元。",
           "action": "查看方案"
         },
@@ -156,7 +156,7 @@
         {
           "image": "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=600&q=80",
           "title": "智慧窗簾控制",
-          "desc": "陽光就是最好的鬧鐘。支援語音開合與智慧光照感應，讓每一天的開始充滿質感。"
+          "desc": "日落自動拉上窗簾守護居家隱私、清晨隨光線緩緩喚醒；也可納入全局情境一次連動，讓空間自然配合你的作息。"
         },
         {
           "image": "https://images.unsplash.com/photo-1558002038-1055907df827?auto=format&fit=crop&w=600&q=80",
@@ -193,49 +193,49 @@
   },
   "scenes": {
     "title": "智慧場景",
-    "description": "只需一個按鈕，讓家瞬間切換至最理想的狀態。",
+    "description": "真正的智慧，是無感融入日常——日落自動拉上窗簾守護隱私、走進空間燈光自然亮起；需要切換情境時，一鍵或一句話，一次完成燈光、窗簾與家電的全局連動。",
     "items": [
       {
         "id": "leave",
         "icon": "logout",
         "image": "/videos/0424_goOutside.mp4",
         "title": "一鍵出門",
-        "desc": "燈光全關、冷氣關閉、掃地機器人啟動、安防開啟。"
+        "desc": "離開家門即自動全室斷電關燈、關閉冷氣、啟動掃地機器人與離家安防，一次完成所有動作。"
       },
       {
         "id": "home",
         "icon": "home",
         "image": "/videos/0424_welcomeHome.mp4",
         "title": "歡迎回家",
-        "desc": "玄關燈亮、窗簾拉開、輕音樂響起。"
+        "desc": "開門瞬間玄關燈自動柔亮、窗簾與室溫同步進入最舒適狀態，無須動手即刻迎接你回家。"
       },
       {
         "id": "night",
         "icon": "dark_mode",
         "image": "/videos/0424_goodNight.mp4",
         "title": "晚安模式",
-        "desc": "緩緩調暗燈光、鎖定門禁、開啟睡眠空調模式。"
+        "desc": "準備入睡時一次完成全室調暗熄燈、鎖定門禁並切換舒眠空調，安靜守護整晚好眠。"
       },
       {
         "id": "morning",
         "icon": "wb_sunny",
         "image": "/videos/0424_wakeup.mp4",
         "title": "早安起床",
-        "desc": "窗簾緩緩開啟、早報音樂播放。"
+        "desc": "依日出與作息緩緩拉開窗簾並漸亮暖光，讓自然光與輕音樂溫柔喚醒每一天。"
       },
       {
         "id": "cinema",
         "icon": "movie",
         "image": "/videos/0424_movieMode.mp4",
         "title": "劇院模式",
-        "desc": "燈光全暗、窗簾關閉、投影幕降下。"
+        "desc": "一鍵同步拉上窗簾、燈光緩緩調暗調暖黃並切換影音氛圍，一次完成多設備全局連動。"
       },
       {
         "id": "custom",
         "icon": "tune",
         "image": "/videos/0424_followingLight.mp4",
         "title": "客製化場景",
-        "desc": "強調可以根據使用者生活習慣定義專屬日常。"
+        "desc": "人在空間自動亮燈、日落自動關簾顧隱私，依每個家庭的真實作息無感運作，完全客製專屬日常。"
       }
     ]
   },
